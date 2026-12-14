@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSession } from 'next-auth/react';
 import LogoSVG from '@/public/logos/ltf-logo.svg';
 import Link from 'next/link';
 import Container from '@/components/Container';
@@ -13,6 +14,9 @@ import styles from './Header.module.css';
 
 const Header = () => {
   const [openMobileMenu, setOpenMobileMenu] = useState(false);
+  const { data: session } = useSession();
+  // hide the fixed banner when an admin is signed in so it doesn't cover the admin menu
+  const showBanner = !session?.user?.name;
 
   const openCloseMobileMenu = (open) => {
     window.scrollTo(0, 0);
@@ -35,6 +39,7 @@ const Header = () => {
         openCloseMobileMenu={openCloseMobileMenu}
       />
       <AdminMenu />
+      {showBanner && (
       <div className='flex h-10 fixed w-full top-0 z-50 text-center  transform items-center pt-2 overflow-hidden bg-gray-900 text-white duration-500'>
         <Container className='h-full'>
           <div className='flex justify-center items-center gap-4'>
@@ -58,7 +63,8 @@ const Header = () => {
           </div>
         </Container>
       </div>
-      <div className='h-10'></div>
+      )}
+      {showBanner && <div className='h-10'></div>}
       <Container>
         <div className={`flex h-[85px] items-center gap-1 lg:h-[105px]`}>
           <Logo />
