@@ -15,12 +15,19 @@ export default function ProcessOrder({
   const total = orders.length;
 
   const [currentOrder, setCurrentOrder] = useState(order);
-  const {
-    token,
-    items,
-    metadata,
-    metadata: { label_url },
-  } = currentOrder;
+  const { token } = currentOrder;
+  const items = currentOrder.items || [];
+  // Some orders have no shipping metadata (e.g. the label purchase failed in
+  // the Snipcart webhook, or the order was edited by hand in Snipcart).
+  // Fall back to safe defaults so the popup still opens.
+  const rawMetadata = currentOrder.metadata || {};
+  const metadata = {
+    ...rawMetadata,
+    packed: Array.isArray(rawMetadata.packed)
+      ? rawMetadata.packed
+      : items.map(() => 0),
+  };
+  const { label_url } = metadata;
 
   const updateOrder = useCallback(
     async (update) => {

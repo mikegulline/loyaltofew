@@ -17,21 +17,23 @@ const Print = ({ image, handleUpdate, metadata }) => {
 
   const isPrinted = metadata.status === 'Label Printed';
 
-  const isDisabled = !isPacked;
+  const isDisabled = !isPacked || !image;
 
   return (
     <>
-      <div className='hidden'>
-        <div ref={componentRef} className=''>
-          <Image
-            src={image}
-            width={1200}
-            height={1800}
-            className='h-full w-full'
-            alt='shipping label'
-          />
+      {image ? (
+        <div className='hidden'>
+          <div ref={componentRef} className=''>
+            <Image
+              src={image}
+              width={1200}
+              height={1800}
+              className='h-full w-full'
+              alt='shipping label'
+            />
+          </div>
         </div>
-      </div>
+      ) : null}
       <button
         disabled={isDisabled}
         onClick={async () => {
@@ -44,7 +46,8 @@ const Print = ({ image, handleUpdate, metadata }) => {
             : 'hover:bg-black  hover:text-white disabled:bg-white'
         }`}
       >
-        Print Label {isPrinted ? <SlCheck /> : <SlArrowDownCircle />}
+        {image ? 'Print Label' : 'No Label Found'}{' '}
+        {isPrinted ? <SlCheck /> : <SlArrowDownCircle />}
       </button>
     </>
   );
